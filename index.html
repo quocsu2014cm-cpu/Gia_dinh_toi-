@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gia Đình Tôi</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    body {
+      background-color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+    .card-phahe { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); }
+    .card-kyniem { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+    .card-sukien { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); }
+    .card-canhan { background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%); }
+    .card-hoso { background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%); }
+    .card-tailieu { background: linear-gradient(135deg, #0369a1 0%, #0f172a 100%); }
+    .card-baihoc { background: linear-gradient(135deg, #334155 0%, #1e293b 100%); }
+    .card-chiase { background: linear-gradient(135deg, #15803d 0%, #166534 100%); }
+
+    .menu-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+    .menu-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    }
+    .node circle { fill: #fff; stroke: #0284c7; stroke-width: 3px; }
+    .node text { font-size: 12px; font-weight: 600; }
+    .link { fill: none; stroke: #cbd5e1; stroke-width: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- Thanh điều hướng -->
+  <nav class="bg-white shadow-sm border-b sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <div class="flex items-center space-x-2 cursor-pointer" onclick="showDashboard()">
+          <i class="fa-solid fa-house-chimney text-emerald-600 text-2xl"></i>
+          <span class="text-xl font-bold text-gray-800">GIA ĐÌNH TÔI</span>
+        </div>
+        <div class="flex items-center space-x-3">
+          <span id="dbStatus" class="text-xs font-semibold px-2 py-1 rounded bg-green-100 text-green-800">
+            <i class="fa-solid fa-circle-check mr-1"></i> Hệ thống sẵn sàng
+          </span>
+          <span id="roleBadge" class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
+            <i class="fa-solid fa-user-secret mr-1"></i> Quyền: Khách (Guest)
+          </span>
+          <button id="authBtn" onclick="moModal('loginModal')" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+            <i class="fa-solid fa-right-to-bracket mr-1"></i> Đăng nhập
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Dashboard -->
+  <div id="dashboardView" class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    <div class="text-center mb-8">
+      <h1 class="text-4xl font-extrabold text-emerald-800 tracking-tight">HỆ THỐNG QUẢN LÝ GIA ĐÌNH</h1>
+      <p class="mt-2 text-gray-600">Nơi lưu giữ phả hệ dòng tộc, kỷ niệm quý giá và bài học kinh nghiệm truyền đời</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div onclick="navigateTo('phahe')" class="menu-card card-phahe text-white p-6 rounded-2xl flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold">SƠ ĐỒ PHẢ HỆ</h3>
+          <p class="text-sky-100 text-xs mt-1">Tra cứu sơ đồ dòng tộc</p>
+        </div>
+        <i class="fa-solid fa-diagram-project text-4xl opacity-40"></i>
+      </div>
+      <div onclick="navigateTo('kyniem')" class="menu-card card-kyniem text-white p-6 rounded-2xl flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold">HÌNH ẢNH KỶ NIỆM</h3>
+          <p class="text-emerald-100 text-xs mt-1">Lưu giữ khoảnh khắc sum vầy</p>
+        </div>
+        <i class="fa-solid fa-images text-4xl opacity-40"></i>
+      </div>
+      <div onclick="navigateTo('sukien')" class="menu-card card-sukien text-white p-6 rounded-2xl flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold">SỰ KIỆN QUAN TRỌNG</h3>
+          <p class="text-orange-100 text-xs mt-1">Ngày giỗ tổ, sinh nhật...</p>
+        </div>
+        <i class="fa-solid fa-calendar-days text-4xl opacity-40"></i>
+      </div>
+      <div onclick="navigateTo('canhan')" class="menu-card card-canhan text-white p-6 rounded-2xl flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold">THÔNG TIN CÁ NHÂN</h3>
+          <p class="text-purple-100 text-xs mt-1">Lý lịch, chuyên môn thành viên</p>
+        </div>
+        <i class="fa-solid fa-id-card text-4xl opacity-40"></i>
+      </div>
+      <div onclick="navigateTo('hoso')" class="menu-card card-hoso text-white p-6 rounded-2xl flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold">LƯU TRỮ HỒ SƠ</h3>
+          <p class="text-indigo-100 text-xs mt-1">Lưu trữ bảo mật CCCD, giấy tờ</p>
+        </div>
+        <i class="fa-solid fa-folder-closed text-4xl opacity-40"></i>
+      </div>
+      <div onclick="navigateTo('tailieu')" class="menu-card card-tailieu text-white p-6 rounded-2xl flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold">TÀI LIỆU ĐÀO TẠO</h3>
+          <p class="text-sky-100 text-xs mt-1">Giáo trình, tài liệu khóa học</p>
+        </div>
+        <i class="fa-solid fa-graduation-cap text-4xl opacity-40"></i>
+      </div>
+      <div onclick="navigateTo('baihoc')" class="menu-card card-baihoc text-white p-6 rounded-2xl flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold">BÀI HỌC KINH NGHIỆM</h3>
+          <p class="text-slate-300 text-xs mt-1">Triết lý sống truyền đời</p>
+        </div>
+        <i class="fa-solid fa-book-open text-4xl opacity-40"></i>
+      </div>
+      <div onclick="navigateTo('chiase')" class="menu-card card-chiase text-white p-6 rounded-2xl flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold">GÓC CHIA SẺ</h3>
+          <p class="text-green-100 text-xs mt-1">Tin tức mới, liên kết hữu ích</p>
+        </div>
+        <i class="fa-solid fa-share-nodes text-4xl opacity-40"></i>
+      </div>
+    </div>
+
+    <div class="mt-16 text-center border-t border-slate-200/60 pt-8 pb-6">
+      <p class="text-xl font-semibold italic text-emerald-800 tracking-wide leading-relaxed">
+        "Gia đình là nơi để về, là nơi để nhớ về nguồn cội, là nơi để gắn kết yêu thương"
+      </p>
+      <div class="flex items-center justify-center space-x-2 mt-4 text-xs text-gray-400 font-medium">
+        <i class="fa-solid fa-heart text-red-400 animate-pulse"></i>
+        <span>Dự án Web App Gia Đình Tôi</span>
+        <span>•</span>
+        <span>Lưu giữ giá trị truyền đời</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nội dung chi tiết -->
+  <div id="contentView" class="max-w-7xl mx-auto px-4 py-6" style="display: none;">
+    <button onclick="showDashboard()" class="btn btn-secondary btn-sm mb-4">
+      <i class="fa-solid fa-arrow-left"></i> Quay lại Trang Chủ
+    </button>
+    <div id="dynamicContainer" class="bg-white p-6 rounded-2xl shadow-sm border"></div>
+  </div>
+
+  <!-- Modal Đăng nhập -->
+  <div id="loginModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" style="display: none;">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 relative mx-4 shadow-2xl border">
+      <h5 class="text-xl font-bold text-center mb-4 text-gray-800"><i class="fa-solid fa-lock-open mr-2 text-primary"></i>Đăng Nhập Gia Đình</h5>
+      <div class="mb-3">
+        <label class="form-label text-xs text-gray-600 font-semibold mb-1 block">Quyền hạn truy cập</label>
+        <select id="loginRole" class="form-select rounded-xl w-full">
+          <option value="User">Thành viên (User)</option>
+          <option value="Admin">Quản trị viên (Admin)</option>
+        </select>
+      </div>
+      <div class="mb-4">
+        <label class="form-label text-xs text-gray-600 font-semibold mb-1 block">Mật khẩu bảo mật</label>
+        <input type="password" id="loginPassword" class="form-control rounded-xl w-full" placeholder="Nhập mật khẩu...">
+      </div>
+      <div class="flex space-x-2">
+        <button onclick="dongModal('loginModal')" class="w-1/3 btn btn-light rounded-xl py-2 font-medium">Hủy</button>
+        <button onclick="executeLogin()" class="w-2/3 btn btn-primary rounded-xl py-2 font-bold shadow-sm">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thành viên -->
+  <div id="memberModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" style="display: none;">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 relative mx-4 shadow-2xl border overflow-y-auto max-h-[90vh]">
+      <h5 id="memberModalTitle" class="text-xl font-bold mb-4 text-sky-800">Thêm Thành Viên Gia Phả</h5>
+      <form id="memberForm" class="row g-3 text-sm">
+        <input type="hidden" id="m_ID" name="ID">
+        <div class="col-12 col-md-6"><label class="form-label font-medium text-gray-700">Họ và Tên</label><input type="text" class="form-control rounded-xl" id="m_Ho_Ten" name="Ho_Ten" required></div>
+        <div class="col-12 col-md-6"><label class="form-label font-medium text-gray-700">Ngày tháng năm sinh</label><input type="text" class="form-control rounded-xl" id="m_Ngay_Sinh" name="Ngay_Sinh" placeholder="dd/mm/yyyy"></div>
+        <div class="col-12 col-md-6"><label class="form-label font-medium text-gray-700">Nghề nghiệp</label><input type="text" class="form-control rounded-xl" id="m_Nghe_Nghiep" name="Nghe_Nghiep"></div>
+        <div class="col-12 col-md-6"><label class="form-label font-medium text-gray-700">Chuyên môn học vấn</label><input type="text" class="form-control rounded-xl" id="m_Chuyen_Mon" name="Chuyen_Mon"></div>
+        <div class="col-12 col-md-6"><label class="form-label font-medium text-gray-700">Trạng thái hiện tại</label><select class="form-select rounded-xl" id="m_Tinh_Trang" name="Tinh_Trang"><option>Còn sống</option><option>Đã mất</option></select></div>
+        <div class="col-12 col-md-6"><label class="form-label font-medium text-gray-700">Tình trạng hôn nhân</label><input type="text" class="form-control rounded-xl" id="m_Tinh_Trang_Hon_Nhan" name="Tinh_Trang_Hon_Nhan"></div>
+        <div class="col-12 col-md-6"><label class="form-label font-medium text-gray-700">Cha hoặc Mẹ (Gõ tên trực tiếp)</label><input type="text" class="form-control rounded-xl" id="m_Cha_Me" name="Cha_Me" list="parentSuggestions" placeholder="Nhập họ tên cha hoặc mẹ..."><datalist id="parentSuggestions"></datalist></div>
+        <div class="col-12 col-md-6"><label class="form-label font-medium text-gray-700">Vợ hoặc Chồng</label><input type="text" class="form-control rounded-xl" id="m_Vo_Chong" name="Vo_Chong"></div>
+        <div class="col-12"><label class="form-label font-medium text-gray-700">Quê quán</label><input type="text" class="form-control rounded-xl" id="m_Que_Quan" name="Que_Quan"></div>
+        <div class="col-12"><label class="form-label font-medium text-gray-700">Chỗ ở hiện tại</label><input type="text" class="form-control rounded-xl" id="m_Cho_O_Hien_Tai" name="Cho_O_Hien_Tai"></div>
+        <div class="col-12">
+          <label class="form-label font-medium text-gray-700">Ảnh thẻ thành viên (3x4)</label>
+          <input type="file" class="form-control rounded-xl" id="m_Anh_File" accept="image/*" onchange="previewMemberPhoto(this)">
+          <input type="hidden" id="m_Anh_Base64" name="Anh_The">
+          <div class="mt-2 text-xs text-gray-500"><span id="uploadStatusLabel"><i class="fa-solid fa-circle-info mr-1 text-sky-600"></i> Hỗ trợ định dạng ảnh chân dung rõ nét.</span></div>
+        </div>
+        <div class="col-12"><label class="form-label font-medium text-gray-700">Ghi chú thêm</label><textarea class="form-control rounded-xl" id="m_Ghi_Chu" name="Ghi_Chu" rows="2"></textarea></div>
+        <input type="hidden" name="Vai_Tro" value="User">
+        <input type="hidden" name="Trang_Thai" value="Hoạt động">
+        <div class="col-12 text-end mt-4">
+          <button type="button" onclick="dongModal('memberModal')" class="btn btn-secondary rounded-xl btn-sm">Hủy bỏ</button>
+          <button type="submit" class="btn btn-primary rounded-xl btn-sm ml-2">Lưu thông tin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Sự kiện -->
+  <div id="eventModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" style="display: none;">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 relative mx-4 shadow-2xl border">
+      <h5 id="eventModalTitle" class="text-xl font-bold mb-4 text-orange-800">Thêm Sự Kiện Gia Đình</h5>
+      <form id="eventForm" class="space-y-3 text-sm">
+        <input type="hidden" id="e_ID" name="ID">
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Phân loại sự kiện</label><select class="form-select rounded-xl w-full" id="e_Loai_SuKien" name="Loai_SuKien"><option value="Thường niên">Thường niên</option><option value="Không thường niên">Không thường niên</option></select></div>
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Ngày diễn ra (Ví dụ: 25/05)</label><input type="text" class="form-control rounded-xl w-full" id="e_Ngay_Thang" name="Ngay_Thang" placeholder="dd/mm" required></div>
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Nội dung sự kiện</label><input type="text" class="form-control rounded-xl w-full" id="e_Noi_Dung" name="Noi_Dung" required></div>
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Ghi chú</label><textarea class="form-control rounded-xl w-full" id="e_Ghi_Chu" name="Ghi_Chu" rows="2"></textarea></div>
+        <input type="hidden" id="e_Nguoi_Tao" name="Nguoi_Tao" value="">
+        <div class="text-end pt-3">
+          <button type="button" onclick="dongModal('eventModal')" class="btn btn-secondary rounded-xl btn-sm">Hủy</button>
+          <button type="submit" class="btn btn-warning text-white rounded-xl btn-sm ml-2">Lưu dữ liệu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Bài viết -->
+  <div id="postModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" style="display: none;">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 relative mx-4 shadow-2xl border">
+      <h5 id="postModalTitle" class="text-xl font-bold mb-4 text-slate-800">Tạo Bài Viết Gia Đình</h5>
+      <form id="postForm" class="space-y-3 text-sm">
+        <input type="hidden" id="p_ID" name="ID">
+        <input type="hidden" id="p_Phan_Loai" name="Phan_Loai">
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Tiêu đề</label><input type="text" class="form-control rounded-xl w-full" id="p_Tieu_De" name="Tieu_De" required></div>
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Nội dung chi tiết</label><textarea class="form-control rounded-xl w-full" id="p_Noi_Dung" name="Noi_Dung" rows="4" required></textarea></div>
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Đường dẫn đính kèm (Nếu có)</label><input type="url" class="form-control rounded-xl w-full" id="p_Duong_Dan" name="Duong_Dan" placeholder="https://..."></div>
+        <input type="hidden" id="p_Nguoi_Dang" name="Nguoi_Dang" value="">
+        <div class="text-end pt-3">
+          <button type="button" onclick="dongModal('postModal')" class="btn btn-secondary rounded-xl btn-sm">Hủy</button>
+          <button type="submit" class="btn btn-dark rounded-xl btn-sm ml-2">Đăng bài viết</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Hồ sơ giấy tờ -->
+  <div id="docModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" style="display: none;">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 relative mx-4 shadow-2xl border">
+      <h5 class="text-xl font-bold mb-4 text-indigo-800"><i class="fa-solid fa-folder-plus mr-2"></i>Tải Lên Hồ Sơ Mới</h5>
+      <form id="docForm" class="space-y-3 text-sm">
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Thành viên sở hữu</label><select class="form-select rounded-xl w-full" id="d_Thanh_Vien" name="Thanh_Vien" required></select></div>
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Tên tài liệu / Loại giấy tờ</label><input type="text" class="form-control rounded-xl w-full" id="d_Ten_Giay_To" name="Ten_Giay_To" placeholder="Ví dụ: CCCD mặt trước, Giấy khai sinh..." required></div>
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Chọn tệp tài liệu (Ảnh/Giấy tờ)</label><input type="file" class="form-control rounded-xl w-full" id="d_File_Select" accept="image/*" required></div>
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Ghi chú (Không bắt buộc)</label><textarea class="form-control rounded-xl w-full" id="d_Ghi_Chu" name="Ghi_Chu" rows="2"></textarea></div>
+        <div id="docUploadProgress" class="text-xs text-indigo-600 hidden font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang tối ưu và tải file lên Google Drive...</div>
+        <div class="text-end pt-3">
+          <button type="button" onclick="dongModal('docModal')" class="btn btn-secondary rounded-xl btn-sm">Hủy</button>
+          <button type="button" onclick="executeDocumentUpload()" class="btn btn-primary bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl btn-sm ml-2 border-0">Bắt đầu lưu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tài liệu đào tạo -->
+  <div id="trainingDocModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" style="display: none;">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 relative mx-4 shadow-2xl border">
+      <h5 class="text-xl font-bold mb-4 text-sky-900"><i class="fa-solid fa-cloud-arrow-up mr-2 text-sky-600"></i>Tải Lên Tài Liệu Đào Tạo</h5>
+      <form id="trainingDocForm" class="space-y-3 text-sm">
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Tên tài liệu / Giáo trình</label><input type="text" class="form-control rounded-xl w-full" id="tl_Ten_Tai_Lieu" required></div>
+        <div>
+          <label class="form-label font-semibold text-gray-700 block mb-1">Phân loại tài liệu</label>
+          <select class="form-select rounded-xl w-full" id="tl_Phan_Loai">
+            <option value="Tài liệu khóa học">Tài liệu khóa học</option>
+            <option value="Tài liệu đào tạo">Tài liệu đào tạo</option>
+            <option value="Giáo trình lý thuyết">Giáo trình lý thuyết</option>
+            <option value="Tài liệu tham khảo khác">Tài liệu tham khảo khác</option>
+          </select>
+        </div>
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Chọn file đính kèm (Ảnh/PDF/Word/Excel...)</label><input type="file" class="form-control rounded-xl w-full" id="tl_File_Select" required></div>
+        <div><label class="form-label font-semibold text-gray-700 block mb-1">Ghi chú nội dung</label><textarea class="form-control rounded-xl w-full" id="tl_Ghi_Chu" rows="2"></textarea></div>
+        <div id="trainingUploadProgress" class="text-xs text-sky-600 hidden font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang đồng bộ file lên Google Drive...</div>
+        <div class="text-end pt-3">
+          <button type="button" onclick="dongModal('trainingDocModal')" class="btn btn-secondary rounded-xl btn-sm">Hủy</button>
+          <button type="button" onclick="executeTrainingDocUpload()" class="btn btn-primary bg-sky-700 hover:bg-sky-800 text-white rounded-xl btn-sm ml-2 border-0">Tải lên</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Preview ảnh -->
+  <div id="previewModal" class="fixed inset-0 bg-black/75 z-50 flex items-center justify-center" style="display: none;" onclick="dongModal('previewModal')">
+    <div class="relative max-w-3xl max-h-[90vh] mx-4" onclick="event.stopPropagation()">
+      <button onclick="dongModal('previewModal')" class="absolute -top-10 right-0 text-white text-2xl hover:text-red-400 focus:outline-none"><i class="fa-solid fa-circle-xmark"></i> Đóng</button>
+      <img id="previewImageSrc" src="" class="max-w-full max-h-[80vh] rounded-2xl shadow-2xl border-4 border-white object-contain" alt="Xem tài liệu trực tiếp">
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // DÁN LINK WEB APP APPS SCRIPT MỚI (ĐUÔI /exec) VÀO ĐÂY
+    // =========================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxZKfM1pCTDbIUwVEt6tCaO83FIlTKjO1n60OjsxwStSuQWDVLE8H5ynTy9Z8KRA-un/exec';
+
+    let currentRole = 'Guest';
+    let database = { thanhVien: [], suKien: [], baiHocChiaSe: [], hinhAnh: [], hoSoGiayTo: [], taiLieu: [] };
+
+    async function callAPI(action, payload = {}) {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload })
+      });
+      const text = await response.text();
+      return JSON.parse(text);
+    }
+
+    function moModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function dongModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    async function refreshData() {
+      document.getElementById('dbStatus').className = "text-xs font-semibold px-2 py-1 rounded bg-yellow-100 text-yellow-800";
+      document.getElementById('dbStatus').innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang tải dữ liệu...`;
+      try {
+        const res = await callAPI('fetchAllData');
+        if (res && res.success) {
+          database.thanhVien = res.thanhVien || [];
+          database.suKien = res.suKien || [];
+          database.baiHocChiaSe = res.baiHocChiaSe || [];
+          database.hinhAnh = res.hinhAnh || [];
+          database.hoSoGiayTo = res.hoSoGiayTo || [];
+          database.taiLieu = res.taiLieu || [];
+
+          document.getElementById('dbStatus').className = "text-xs font-semibold px-2 py-1 rounded bg-green-100 text-green-800";
+          document.getElementById('dbStatus').innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Đã đồng bộ Sheet`;
+
+          const contentView = document.getElementById('contentView');
+          if (contentView.style.display === 'block') {
+            const currentTab = document.getElementById('dynamicContainer').dataset.tabName;
+            if (currentTab) renderTab(currentTab);
+          } else {
+            updateParentDropdown();
+          }
+        } else {
+          showDbReady();
+        }
+      } catch (err) {
+        console.error(err);
+        showDbReady();
+      }
+    }
+
+    function showDbReady() {
+      document.getElementById('dbStatus').className = "text-xs font-semibold px-2 py-1 rounded bg-green-100 text-green-800";
+      document.getElementById('dbStatus').innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Hệ thống sẵn sàng`;
+    }
+
+    function navigateTo(tab) {
+      if (currentRole === 'Guest') {
+        Swal.fire({ icon: 'info', title: 'Yêu cầu đăng nhập', text: 'Mục này yêu cầu quyền đăng nhập nội bộ của Gia Đình. Vui lòng đăng nhập!', confirmButtonColor: '#059669' })
+          .then(() => moModal('loginModal'));
+        return;
+      }
+      document.getElementById('dashboardView').style.display = 'none';
+      document.getElementById('contentView').style.display = 'block';
+      document.getElementById('dynamicContainer').dataset.tabName = tab;
+      renderTab(tab);
+      refreshData();
+    }
+
+    function showDashboard() {
+      document.getElementById('contentView').style.display = 'none';
+      document.getElementById('dashboardView').style.display = 'block';
+    }
+
+    async function executeLogin() {
+      const role = document.getElementById('loginRole').value;
+      const pass = document.getElementById('loginPassword').value;
+      if (!pass) {
+        Swal.fire({ icon: 'warning', title: 'Chú ý', text: 'Vui lòng nhập mật khẩu bảo mật!', confirmButtonColor: '#059669' });
+        return;
+      }
+      try {
+        const res = await callAPI('loginAuth', { role, password: pass });
+        if (res && res.success) {
+          currentRole = res.role;
+          document.getElementById('roleBadge').className = currentRole === 'Admin'
+            ? "bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-medium"
+            : "bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium";
+          document.getElementById('roleBadge').innerHTML = `<i class="fa-solid fa-user-shield mr-1"></i> Quyền: ${res.user}`;
+          document.getElementById('authBtn').innerHTML = `<i class="fa-solid fa-right-from-bracket mr-1"></i> Đăng xuất`;
+          document.getElementById('authBtn').onclick = executeLogout;
+          dongModal('loginModal');
+          document.getElementById('loginPassword').value = "";
+          refreshData();
+          Swal.fire({ icon: 'success', title: 'Thành công!', text: 'Đăng nhập hệ thống thành công!', timer: 2000, showConfirmButton: false });
+        } else {
+          Swal.fire({ icon: 'error', title: 'Thất bại', text: res ? res.message : "Đăng nhập thất bại!", confirmButtonColor: '#dc2626' });
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Lỗi kết nối', text: "Lỗi kết nối máy chủ Google: " + err.message, confirmButtonColor: '#dc2626' });
+      }
+    }
+
+    function executeLogout() {
+      currentRole = 'Guest';
+      document.getElementById('roleBadge').className = "bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm font-medium";
+      document.getElementById('roleBadge').innerHTML = `<i class="fa-solid fa-user-secret mr-1"></i> Quyền: Khách (Guest)`;
+      document.getElementById('authBtn').innerHTML = `<i class="fa-solid fa-right-to-bracket mr-1"></i> Đăng nhập`;
+      document.getElementById('authBtn').onclick = () => moModal('loginModal');
+      showDashboard();
+      Swal.fire({ icon: 'success', title: 'Đã đăng xuất', text: 'Đã đăng xuất khỏi hệ thống thành công!', timer: 1800, showConfirmButton: false });
+    }
+
+    function updateParentDropdown() {
+      const datalist = document.getElementById('parentSuggestions');
+      if (!datalist) return;
+      datalist.innerHTML = '';
+      database.thanhVien.forEach(tv => {
+        if (tv.Ho_Ten) {
+          const opt = document.createElement('option');
+          opt.value = tv.Ho_Ten;
+          datalist.appendChild(opt);
+        }
+      });
+    }
+
+    function editEventById(id) {
+      const ev = database.suKien.find(item => item.ID === id);
+      if (ev) {
+        document.getElementById('eventModalTitle').innerText = "Cập nhật sự kiện";
+        document.getElementById('e_ID').value = ev.ID;
+        document.getElementById('e_Loai_SuKien').value = ev.Loai_SuKien;
+        document.getElementById('e_Ngay_Thang').value = ev.Ngay_Thang;
+        document.getElementById('e_Noi_Dung').value = ev.Noi_Dung;
+        document.getElementById('e_Ghi_Chu').value = ev.Ghi_Chu || '';
+        document.getElementById('e_Nguoi_Tao').value = ev.Nguoi_Tao || '';
+        moModal('eventModal');
+      }
+    }
+
+    function editMemberById(id) {
+      const tv = database.thanhVien.find(item => item.ID === id);
+      if (tv) {
+        document.getElementById('memberModalTitle').innerText = "Cập nhật hồ sơ thành viên";
+        document.getElementById('m_ID').value = tv.ID;
+        document.getElementById('m_Ho_Ten').value = tv.Ho_Ten;
+        document.getElementById('m_Ngay_Sinh').value = tv.Ngay_Sinh || '';
+        document.getElementById('m_Nghe_Nghiep').value = tv.Nghe_Nghiep || '';
+        document.getElementById('m_Chuyen_Mon').value = tv.Chuyen_Mon || '';
+        document.getElementById('m_Tinh_Trang').value = tv.Tinh_Trang || 'Còn sống';
+        document.getElementById('m_Tinh_Trang_Hon_Nhan').value = tv.Tinh_Trang_Hon_Nhan || '';
+        document.getElementById('m_Vo_Chong').value = tv.Vo_Chong || '';
+        document.getElementById('m_Que_Quan').value = tv.Que_Quan || '';
+        document.getElementById('m_Cho_O_Hien_Tai').value = tv.Cho_O_Hien_Tai || '';
+        document.getElementById('m_Ghi_Chu').value = tv.Ghi_Chu || '';
+        document.getElementById('m_Cha_Me').value = tv.Cha_Me || '';
+        document.getElementById('m_Anh_File').value = "";
+        document.getElementById('m_Anh_Base64').value = "";
+        document.getElementById('uploadStatusLabel').innerHTML = `<i class="fa-solid fa-circle-info mr-1 text-sky-600"></i> Để trống nếu muốn giữ nguyên ảnh thẻ cũ.`;
+        updateParentDropdown();
+        moModal('memberModal');
+      }
+    }
+
+    function editPostById(id) {
+      const post = database.baiHocChiaSe.find(item => item.ID === id);
+      if (post) {
+        document.getElementById('postModalTitle').innerText = `Cập nhật bài viết (${post.Phan_Loai})`;
+        document.getElementById('p_ID').value = post.ID;
+        document.getElementById('p_Phan_Loai').value = post.Phan_Loai;
+        document.getElementById('p_Tieu_De').value = post.Tieu_De;
+        document.getElementById('p_Noi_Dung').value = post.Noi_Dung;
+        document.getElementById('p_Duong_Dan').value = post.Duong_Dan || '';
+        document.getElementById('p_Nguoi_Dang').value = post.Nguoi_Dang || '';
+        moModal('postModal');
+      }
+    }
+
+    function renderTab(tab) {
+      const container = document.getElementById('dynamicContainer');
+      container.dataset.tabName = tab;
+      let html = "";
+
+      if (tab === 'phahe') {
+        html = `
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-2xl font-bold text-sky-800"><i class="fa-solid fa-diagram-project mr-2"></i>SƠ ĐỒ TỔ PHẢ HỆ DÒNG TỘC</h2>
+            <button onclick="openNewMemberForm()" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-plus mr-1"></i>Thêm Thành Viên</button>
+          </div>
+          <div class="overflow-auto bg-slate-50 border rounded-2xl p-4" style="min-height: 500px;" id="treeSvgContainer"></div>`;
+        container.innerHTML = html;
+        drawTreeGraph();
+      } else if (tab === 'kyniem') {
+        const folders = [{
+          name: "Kho Ảnh Kỷ Niệm Gia Đình",
+          desc: "Thư mục lưu trữ hình ảnh sum vầy chung của gia đình.",
+          url: "https://drive.google.com/drive/folders/1f6hG-zLAHRurKezbW_36H2KS8ieD3c0l",
+          iconColor: "text-emerald-600",
+          bgColor: "bg-emerald-50"
+        }];
+        html = `
+          <div class="flex justify-between items-center mb-4 border-b pb-3">
+            <h2 class="text-2xl font-bold text-emerald-800"><i class="fa-solid fa-images mr-2"></i>KHO HÌNH ẢNH KỶ NIỆM GIA ĐÌNH</h2>
+          </div>
+          <div class="max-w-5xl mx-auto my-6 px-2">
+            <p class="text-sm text-gray-500 mb-6"><i class="fa-solid fa-circle-info mr-1 text-emerald-600"></i> Bấm vào thư mục bên dưới để truy cập trực tiếp không gian lưu trữ hình ảnh trên <strong>Google Drive</strong>.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              ${folders.map(f => `
+                <a href="${f.url}" target="_blank" class="group block border rounded-2xl p-4 bg-white shadow-sm hover:shadow-md hover:border-emerald-500 hover:-translate-y-1 transition-all duration-300 no-underline text-current">
+                  <div class="flex items-center space-x-4">
+                    <div class="w-16 h-16 ${f.bgColor} ${f.iconColor} rounded-2xl flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white shadow-sm"><i class="fa-solid fa-folder-open text-2xl"></i></div>
+                    <div class="overflow-hidden">
+                      <h4 class="font-bold text-gray-800 text-sm truncate group-hover:text-emerald-700">${f.name}</h4>
+                      <p class="text-xs text-gray-400 mt-1 line-clamp-2">${f.desc}</p>
+                    </div>
+                  </div>
+                </a>`).join('')}
+            </div>
+          </div>`;
+        container.innerHTML = html;
+      } else if (tab === 'sukien') {
+        const sortEvents = (arr) => arr.sort((a, b) => {
+          let pA = String(a.Ngay_Thang || '').trim().split('/');
+          let pB = String(b.Ngay_Thang || '').trim().split('/');
+          if (pA.length < 2 || pB.length < 2) return 0;
+          return new Date(2000, pA[1] - 1, pA[0]) - new Date(2000, pB[1] - 1, pB[0]);
+        });
+        let thuongNien = sortEvents(database.suKien.filter(e => {
+          let loai = String(e.Loai_SuKien || '').toLowerCase().trim();
+          return (loai.includes("thường") || loai.includes("thuong")) && !loai.includes("không") && !loai.includes("khong");
+        }));
+        let khongThuongNien = sortEvents(database.suKien.filter(e => {
+          let loai = String(e.Loai_SuKien || '').toLowerCase().trim();
+          return loai.includes("không") || loai.includes("khong");
+        }));
+        const buildRows = (arr, emptyText) => arr.map(e => `
+          <tr class="hover:bg-slate-50">
+            <td class="font-bold text-orange-600 py-3 px-3">${e.Ngay_Thang || ''}</td>
+            <td class="font-medium text-gray-800">${e.Noi_Dung || ''}</td>
+            <td class="text-gray-500">${e.Ghi_Chu || ''}</td>
+            ${currentRole === 'Admin' ? `<td class="text-center"><button type="button" onclick="editEventById('${e.ID}')" class="btn btn-sm text-primary hover:bg-sky-50 rounded-lg p-1"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteItem('SuKien','${e.ID}')" class="btn btn-sm text-danger hover:bg-red-50 rounded-lg p-1"><i class="fa-solid fa-trash"></i></button></td>` : ''}
+          </tr>`).join('') || `<tr><td colspan="4" class="text-center text-gray-400 py-6">${emptyText}</td></tr>`;
+        html = `
+          <div class="flex justify-between items-center mb-4 border-b pb-3">
+            <h2 class="text-2xl font-bold text-orange-800"><i class="fa-solid fa-calendar-days mr-2"></i>LỊCH CÁC SỰ KIỆN QUAN TRỌNG</h2>
+            <button onclick="openNewEventForm()" class="btn btn-warning btn-sm text-white font-semibold rounded-xl px-3"><i class="fa-solid fa-calendar-plus mr-1"></i>Thêm Sự Kiện</button>
+          </div>
+          <div class="row g-4">
+            <div class="col-12 col-lg-6">
+              <h4 class="text-lg font-bold text-orange-700 mb-3"><i class="fa-solid fa-moon mr-2"></i>Sự kiện thường niên</h4>
+              <div class="table-responsive bg-white rounded-2xl border shadow-sm">
+                <table class="table align-middle mb-0 text-sm">
+                  <thead class="table-light"><tr><th class="py-3 px-3" style="width:25%">Ngày</th><th class="py-3" style="width:45%">Nội dung</th><th class="py-3" style="width:30%">Ghi chú</th>${currentRole === 'Admin' ? '<th class="py-3 text-center">Thao tác</th>' : ''}</tr></thead>
+                  <tbody>${buildRows(thuongNien, 'Chưa ghi nhận sự kiện thường niên nào')}</tbody>
+                </table>
+              </div>
+            </div>
+            <div class="col-12 col-lg-6">
+              <h4 class="text-lg font-bold text-orange-700 mb-3"><i class="fa-solid fa-sun mr-2"></i>Sự kiện không thường niên</h4>
+              <div class="table-responsive bg-white rounded-2xl border shadow-sm">
+                <table class="table align-middle mb-0 text-sm">
+                  <thead class="table-light"><tr><th class="py-3 px-3" style="width:25%">Ngày</th><th class="py-3" style="width:45%">Nội dung</th><th class="py-3" style="width:30%">Ghi chú</th>${currentRole === 'Admin' ? '<th class="py-3 text-center">Thao tác</th>' : ''}</tr></thead>
+                  <tbody>${buildRows(khongThuongNien, 'Chưa ghi nhận sự kiện không thường niên nào')}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>`;
+        container.innerHTML = html;
+      } else if (tab === 'canhan') {
+        const avatarDefault = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&h=333&q=80";
+        html = `
+          <div class="flex justify-between items-center mb-4 border-b pb-3">
+            <h2 class="text-2xl font-bold text-purple-800"><i class="fa-solid fa-id-card mr-2"></i>HỒ SƠ THÀNH VIÊN GIA ĐÌNH</h2>
+          </div>
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            ${database.thanhVien.map(tv => {
+              const parentObj = database.thanhVien.find(p => p.ID === tv.Cha_Me);
+              const parentName = parentObj ? parentObj.Ho_Ten : (tv.Cha_Me || 'Không rõ / Thủy Tổ');
+              const photoUrl = tv.Anh_The || avatarDefault;
+              return `
+                <div class="border rounded-3xl p-4 bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                  <div class="w-32 h-44 shrink-0 mx-auto sm:mx-0 rounded-2xl overflow-hidden border bg-slate-100 shadow-inner">
+                    <img src="${photoUrl}" class="w-full h-full object-cover" alt="${tv.Ho_Ten}" onerror="this.src='${avatarDefault}'">
+                  </div>
+                  <div class="flex-grow flex flex-col justify-between">
+                    <div>
+                      <div class="flex justify-between items-center border-b pb-2 mb-2">
+                        <h4 class="text-lg font-bold text-purple-700">${tv.Ho_Ten}</h4>
+                        <span class="badge ${tv.Tinh_Trang === 'Còn sống' ? 'bg-success' : 'bg-secondary'} rounded-pill">${tv.Tinh_Trang}</span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-gray-700">
+                        <div><strong>Ngày sinh:</strong> ${tv.Ngay_Sinh || 'Chưa cập nhật'}</div>
+                        <div><strong>Hôn nhân:</strong> ${tv.Tinh_Trang_Hon_Nhan || 'Chưa rõ'}</div>
+                        <div><strong>Nghề nghiệp:</strong> ${tv.Nghe_Nghiep || 'Tự do'}</div>
+                        <div><strong>Chuyên môn:</strong> ${tv.Chuyen_Mon || 'Không'}</div>
+                        <div class="col-span-2"><strong>Cha/Mẹ trực hệ:</strong> ${parentName}</div>
+                        <div class="col-span-2"><strong>Quê quán:</strong> ${tv.Que_Quan || 'Chưa ghi'}</div>
+                        <div class="col-span-2"><strong>Chỗ ở hiện tại:</strong> ${tv.Cho_O_Hien_Tai || 'Chưa ghi'}</div>
+                        <div class="col-span-2 border-t pt-1.5 mt-1.5 text-gray-500 italic"><strong>Ghi chú:</strong> ${tv.Ghi_Chu || 'Không có'}</div>
+                      </div>
+                    </div>
+                    ${currentRole === 'Admin' ? `<div class="mt-3 text-end border-t pt-2"><button onclick="editMemberById('${tv.ID}')" class="btn btn-xs btn-outline-primary py-1 px-2.5 rounded-xl text-xs font-semibold"><i class="fa-solid fa-user-pen mr-1"></i>Sửa hồ sơ</button><button onclick="deleteItem('ThanhVien','${tv.ID}')" class="btn btn-xs btn-outline-danger py-1 px-2.5 rounded-xl text-xs font-semibold ml-1.5"><i class="fa-solid fa-trash mr-1"></i>Xóa</button></div>` : ''}
+                  </div>
+                </div>`;
+            }).join('') || '<p class="text-center text-gray-400 py-6 col-span-2">Chưa có dữ liệu hồ sơ thành viên.</p>'}
+          </div>`;
+        container.innerHTML = html;
+      } else if (tab === 'hoso') {
+        let memberGroups = {};
+        database.thanhVien.forEach(tv => { memberGroups[tv.Ho_Ten] = []; });
+        database.hoSoGiayTo.forEach(hs => {
+          if (hs.Thanh_Vien && memberGroups[hs.Thanh_Vien] !== undefined) memberGroups[hs.Thanh_Vien].push(hs);
+        });
+        html = `
+          <div class="flex justify-between items-center mb-4 border-b pb-3">
+            <h2 class="text-2xl font-bold text-indigo-800"><i class="fa-solid fa-folder-closed mr-2"></i>LƯU TRỮ HỒ SƠ & GIẤY TỜ GIA ĐÌNH</h2>
+            ${currentRole === 'Admin' ? `<button onclick="openNewDocForm()" class="btn btn-primary bg-indigo-600 hover:bg-indigo-700 text-white btn-sm font-semibold rounded-xl px-3 py-2 shadow-sm"><i class="fa-solid fa-file-arrow-up mr-1"></i>+ Thêm Hồ Sơ</button>` : ''}
+          </div>
+          <div class="space-y-6 max-w-5xl mx-auto">
+            <p class="text-xs text-gray-500 italic"><i class="fa-solid fa-user-shield mr-1 text-indigo-600"></i> Khu vực lưu giữ tài liệu bảo mật nội bộ.</p>
+            ${Object.keys(memberGroups).map(memberName => {
+              const docs = memberGroups[memberName];
+              return `
+                <div class="bg-slate-50/50 rounded-2xl p-4 border border-slate-200/60 shadow-sm">
+                  <div class="flex justify-between items-center border-b pb-2 mb-3">
+                    <h4 class="font-bold text-indigo-900 text-base"><i class="fa-solid fa-id-badge text-indigo-500 mr-2"></i>${memberName}</h4>
+                    <span class="text-xs bg-indigo-100 text-indigo-800 font-semibold px-2 py-0.5 rounded-full">${docs.length} tài liệu</span>
+                  </div>
+                  ${docs.length === 0 ? `<p class="text-xs text-gray-400 italic py-2 pl-2">Chưa cập nhật tài liệu nào.</p>` : `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      ${docs.map(doc => `
+                        <div class="bg-white border rounded-xl p-3 flex items-center justify-between shadow-xs hover:border-indigo-400 transition-all">
+                          <div class="flex items-center space-x-3 overflow-hidden">
+                            <div class="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center shrink-0"><i class="fa-solid fa-file-invoice text-lg"></i></div>
+                            <div class="overflow-hidden">
+                              <h5 class="text-xs font-bold text-gray-800 truncate">${doc.Ten_Giay_To}</h5>
+                              <p class="text-[10px] text-gray-400 mt-0.5 truncate">${doc.Ghi_Chu || 'Không có ghi chú'}</p>
+                              <span class="text-[9px] text-gray-400 block mt-0.5">Tải lên: ${doc.Ngay_Tai_Len}</span>
+                            </div>
+                          </div>
+                          <div class="flex items-center space-x-1 shrink-0">
+                            <button onclick="previewDocImage('${doc.Duong_Dan}')" class="btn btn-xs btn-outline-primary py-1 px-2 rounded-lg text-[10px] font-semibold"><i class="fa-solid fa-eye mr-1"></i>Xem</button>
+                            <a href="${doc.Duong_Dan}" target="_blank" class="btn btn-xs btn-outline-secondary py-1 px-2 rounded-lg text-[10px] font-semibold no-underline"><i class="fa-solid fa-download mr-1"></i>Tải</a>
+                            ${currentRole === 'Admin' ? `<button onclick="deleteItem('HoSoGiayTo','${doc.ID}')" class="btn btn-xs btn-outline-danger py-1 px-1.5 rounded-lg text-[10px]"><i class="fa-solid fa-trash"></i></button>` : ''}
+                          </div>
+                        </div>`).join('')}
+                    </div>`}
+                </div>`;
+            }).join('')}
+          </div>`;
+        container.innerHTML = html;
+      } else if (tab === 'tailieu') {
+        let docGroups = {};
+        database.taiLieu.forEach(tl => {
+          if (!docGroups[tl.Phan_Loai]) docGroups[tl.Phan_Loai] = [];
+          docGroups[tl.Phan_Loai].push(tl);
+        });
+        if (Object.keys(docGroups).length === 0) docGroups["Tài liệu đào tạo"] = [];
+        html = `
+          <div class="flex justify-between items-center mb-4 border-b pb-3">
+            <h2 class="text-2xl font-bold text-sky-900"><i class="fa-solid fa-graduation-cap mr-2"></i>KHO TÀI LIỆU ĐÀO TẠO & GIÁO TRÌNH</h2>
+            <button onclick="moModal('trainingDocModal')" class="btn btn-primary bg-sky-700 hover:bg-sky-800 text-white btn-sm font-semibold rounded-xl px-3 py-2 shadow-sm"><i class="fa-solid fa-file-arrow-up mr-1"></i>+ Tải Lên Tài Liệu</button>
+          </div>
+          <div class="space-y-6 max-w-5xl mx-auto">
+            ${Object.keys(docGroups).map(groupName => {
+              const subDocs = docGroups[groupName];
+              return `
+                <div class="bg-slate-100/70 rounded-2xl p-4 border border-slate-200 shadow-sm">
+                  <div class="flex justify-between items-center border-b pb-2 mb-3 border-slate-300">
+                    <h4 class="font-bold text-sky-950 text-base"><i class="fa-solid fa-folder-open text-sky-700 mr-2"></i>${groupName}</h4>
+                    <span class="text-xs bg-sky-200 text-sky-900 font-bold px-2 py-0.5 rounded-full">${subDocs.length} tài liệu</span>
+                  </div>
+                  ${subDocs.length === 0 ? `<p class="text-xs text-gray-400 italic py-2 pl-2">Chưa có tài liệu nào.</p>` : `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      ${subDocs.map(doc => `
+                        <div class="bg-white border rounded-xl p-3 flex items-center justify-between shadow-sm hover:border-sky-500 transition-all">
+                          <div class="flex items-center space-x-3 overflow-hidden">
+                            <div class="w-10 h-10 bg-sky-50 text-sky-700 rounded-lg flex items-center justify-center shrink-0 border border-sky-100"><i class="fa-solid fa-file-pdf text-lg"></i></div>
+                            <div class="overflow-hidden">
+                              <h5 class="text-xs font-bold text-gray-800 truncate">${doc.Ten_Tai_Lieu}</h5>
+                              <p class="text-[10px] text-gray-500 mt-0.5 truncate">${doc.Ghi_Chu || 'Không có mô tả chi tiết'}</p>
+                              <span class="text-[9px] text-gray-400 block mt-0.5">Đăng bởi: ${doc.Nguoi_Tai || 'Gia đình'} • ${doc.Ngay_Tai_Len}</span>
+                            </div>
+                          </div>
+                          <div class="flex items-center space-x-1 shrink-0 ml-2">
+                            <a href="${doc.Duong_Dan}" target="_blank" class="btn btn-xs btn-outline-primary py-1 px-2.5 rounded-lg text-[10px] font-semibold no-underline"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Mở xem</a>
+                            ${currentRole === 'Admin' ? `<button onclick="deleteItem('TaiLieu','${doc.ID}')" class="btn btn-xs btn-outline-danger py-1 px-1.5 rounded-lg text-[10px]"><i class="fa-solid fa-trash"></i></button>` : ''}
+                          </div>
+                        </div>`).join('')}
+                    </div>`}
+                </div>`;
+            }).join('')}
+          </div>`;
+        container.innerHTML = html;
+      } else if (tab === 'baihoc' || tab === 'chiase') {
+        const typeFilter = tab === 'baihoc' ? 'Bài học' : 'Chia sẻ';
+        const posts = database.baiHocChiaSe.filter(p => p.Phan_Loai === typeFilter);
+        const titleText = tab === 'baihoc' ? 'BÀI HỌC KINH NGHIỆM TRUYỀN ĐỜI' : 'GÓC CHIA SẺ THÔNG TIN GIA ĐÌNH';
+        const themeColor = tab === 'baihoc' ? 'slate-800' : 'green-800';
+        const themeBtn = tab === 'baihoc' ? 'btn-dark' : 'btn-success';
+        html = `
+          <div class="flex justify-between items-center mb-4 border-b pb-3">
+            <h2 class="text-2xl font-bold text-${themeColor}"><i class="fa-solid ${tab === 'baihoc' ? 'fa-book-open' : 'fa-share-nodes'} mr-2"></i>${titleText}</h2>
+            <button onclick="openNewPostForm('${typeFilter}')" class="btn ${themeBtn} btn-sm text-white font-semibold rounded-xl px-3"><i class="fa-solid fa-circle-plus mr-1"></i>Thêm Bài Viết</button>
+          </div>
+          <div class="space-y-4 max-w-4xl mx-auto">
+            ${posts.map(p => `
+              <div class="border rounded-2xl p-4 bg-white shadow-sm relative group hover:shadow-md transition-shadow">
+                <div class="flex justify-between items-center mb-2 border-b border-dashed pb-2">
+                  <h4 class="text-lg font-bold text-slate-800">${p.Tieu_De}</h4>
+                  <span class="text-xs text-gray-400 font-medium">${p.Ngay_Dang} - Đăng bởi: ${p.Nguoi_Dang || 'Gia đình'}</span>
+                </div>
+                <div class="relative overflow-hidden transition-all duration-300" id="postContent_${p.ID}" style="max-height: 4.5em; line-height: 1.5em;">
+                  <p class="text-sm text-gray-600 whitespace-pre-line">${p.Noi_Dung}</p>
+                  <div id="postFade_${p.ID}" class="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+                </div>
+                <div class="mt-2 flex justify-between items-center">
+                  <div>${p.Duong_Dan ? `<a href="${p.Duong_Dan}" target="_blank" class="text-xs text-blue-600 hover:underline font-medium"><i class="fa-solid fa-link mr-1"></i>Liên kết đính kèm</a>` : ''}</div>
+                  <button onclick="togglePostContent('${p.ID}')" id="postBtn_${p.ID}" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 bg-slate-50 hover:bg-slate-100 rounded-lg px-3 py-1.5">Xem thêm...</button>
+                </div>
+                ${currentRole === 'Admin' ? `<div class="mt-2 pt-2 border-t border-slate-50 flex justify-end space-x-2 opacity-0 group-hover:opacity-100 transition-opacity"><button onclick="editPostById('${p.ID}')" class="btn btn-sm btn-link text-primary no-underline text-xs"><i class="fa-solid fa-pen mr-1"></i>Sửa</button><button onclick="deleteItem('BaiHoc_GocChiaSe','${p.ID}')" class="btn btn-sm btn-link text-danger no-underline text-xs"><i class="fa-solid fa-trash mr-1"></i>Xóa</button></div>` : ''}
+              </div>`).join('') || '<p class="text-center text-gray-400 py-8">Chưa có bài viết nào trong mục này.</p>'}
+          </div>`;
+        container.innerHTML = html;
+      }
+    }
+
+    function drawTreeGraph() {
+      try {
+        const dataList = database.thanhVien;
+        const container = document.getElementById('treeSvgContainer');
+        if (!dataList || dataList.length === 0) {
+          container.innerHTML = "<p class='text-center text-gray-500 py-8'>Vui lòng thêm thành viên đầu tiên (Thủy Tổ) để xây dựng cây phả hệ.</p>";
+          return;
+        }
+        let dataMap = {};
+        dataList.forEach(node => {
+          if (node.ID) {
+            let idClean = String(node.ID).trim();
+            let nameClean = String(node.Ho_Ten || '').trim();
+            let spouseClean = String(node.Vo_Chong || '').trim();
+            dataMap[idClean] = { id: idClean, name: nameClean, spouse: spouseClean, children: [] };
+            if (nameClean) dataMap[nameClean] = dataMap[idClean];
+          }
+        });
+        let root = null;
+        dataList.forEach(node => {
+          if (!node.ID) return;
+          let currentId = String(node.ID).trim();
+          let parentKey = String(node.Cha_Me || '').trim();
+          let currentItem = dataMap[currentId];
+          let parentItem = parentKey ? dataMap[parentKey] : null;
+          if (parentItem && parentItem.id !== currentId) parentItem.children.push(currentItem);
+        });
+        for (let node of dataList) {
+          if (node.ID) {
+            let currentId = String(node.ID).trim();
+            let parentKey = String(node.Cha_Me || '').trim();
+            if (!parentKey || !dataMap[parentKey]) { root = dataMap[currentId]; break; }
+          }
+        }
+        if (!root && dataList.length > 0) root = dataMap[String(dataList[0].ID).trim()];
+        container.innerHTML = "";
+        const width = 1350, height = 850;
+        const svg = d3.select("#treeSvgContainer").append("svg")
+          .attr("width", "100%").attr("height", height).attr("viewBox", `0 0 ${width} ${height}`)
+          .append("g").attr("transform", "translate(60,40)");
+        const treemap = d3.tree().size([height - 80, width - 420]).separation((a, b) => a.parent == b.parent ? 1.4 : 1.8);
+        let nodes = treemap(d3.hierarchy(root, d => d.children));
+        svg.selectAll(".link").data(nodes.descendants().slice(1)).enter().append("path")
+          .attr("fill", "none").attr("stroke", "#cbd5e1").attr("stroke-width", "2px")
+          .attr("d", d => `M${d.parent.y + 185},${d.parent.x} C${(d.y + d.parent.y + 185) / 2},${d.parent.x} ${(d.y + d.parent.y + 185) / 2},${d.x} ${d.y},${d.x}`);
+        const node = svg.selectAll(".node").data(nodes.descendants()).enter().append("g").attr("class", "node").attr("transform", d => `translate(${d.y},${d.x})`);
+        const cardWidth = 185, cardHeight = 46;
+        node.append("rect").attr("x", 0).attr("y", -cardHeight / 2).attr("width", cardWidth).attr("height", cardHeight)
+          .attr("rx", 10).attr("ry", 10).attr("fill", "#f0f9ff").attr("stroke", "#bae6fd").attr("stroke-width", "1.5px");
+        node.append("path").attr("d", `M 0,${-cardHeight / 2 + 10} L 0,${cardHeight / 2 - 10}`).attr("stroke", "#0284c7").attr("stroke-width", "4px").attr("stroke-linecap", "round");
+        node.append("text").attr("x", 12).attr("y", d => d.data.spouse ? -6 : 4).attr("text-anchor", "start").text(d => d.data.name).attr("class", "fill-slate-800 font-bold").style("font-size", "12px");
+        node.each(function(d) {
+          if (d.data.spouse) {
+            d3.select(this).append("text").attr("x", 12).attr("y", 12).attr("text-anchor", "start").text(`- Vợ/Chồng: ${d.data.spouse}`).attr("class", "fill-emerald-600 font-medium italic").style("font-size", "10px");
+          }
+        });
+      } catch (err) {
+        document.getElementById('treeSvgContainer').innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm">${err.toString()}</div>`;
+      }
+    }
+
+    function deleteItem(sheetName, id) {
+      if (currentRole !== 'Admin') {
+        Swal.fire({ icon: 'warning', title: 'Quyền hạn', text: 'Tài khoản Thành viên (User) không thể xóa dữ liệu!', confirmButtonColor: '#0ea5e9' });
+        return;
+      }
+      Swal.fire({
+        title: 'Anh Sự chắc chắn chứ?',
+        text: "Dữ liệu này sau khi xóa sẽ không thể khôi phục lại được!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Đồng ý xóa!',
+        cancelButtonText: 'Hủy bỏ'
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          try {
+            const res = await callAPI('deleteRow', { sheetName, id });
+            Swal.fire({ icon: 'success', title: 'Đã xóa!', text: res.message || 'Xóa dữ liệu thành công!', timer: 1800, showConfirmButton: false });
+            refreshData();
+          } catch (err) {
+            Swal.fire({ icon: 'error', title: 'Lỗi xóa dữ liệu', text: err.message });
+          }
+        }
+      });
+    }
+
+    function openNewMemberForm() {
+      document.getElementById('memberForm').reset();
+      document.getElementById('m_ID').value = "";
+      updateParentDropdown();
+      document.getElementById('memberModalTitle').innerText = "Thêm Thành Viên Gia Phả";
+      moModal('memberModal');
+    }
+
+    function openNewEventForm() {
+      document.getElementById('eventForm').reset();
+      document.getElementById('e_ID').value = "";
+      document.getElementById('e_Nguoi_Tao').value = currentRole;
+      document.getElementById('eventModalTitle').innerText = "Thêm Sự Kiện Gia Đình";
+      moModal('eventModal');
+    }
+
+    function openNewPostForm(type) {
+      document.getElementById('postForm').reset();
+      document.getElementById('p_ID').value = "";
+      document.getElementById('p_Phan_Loai').value = type;
+      document.getElementById('p_Nguoi_Dang').value = currentRole;
+      document.getElementById('postModalTitle').innerText = `Tạo Bài Viết Gia Đình (${type})`;
+      moModal('postModal');
+    }
+
+    function openNewDocForm() {
+      document.getElementById('docForm').reset();
+      const select = document.getElementById('d_Thanh_Vien');
+      select.innerHTML = "";
+      database.thanhVien.forEach(tv => {
+        const opt = document.createElement('option');
+        opt.value = tv.Ho_Ten;
+        opt.innerText = tv.Ho_Ten;
+        select.appendChild(opt);
+      });
+      moModal('docModal');
+    }
+
+    function previewDocImage(url) {
+      if (!url) return;
+      document.getElementById('previewImageSrc').src = url;
+      moModal('previewModal');
+    }
+
+    function togglePostContent(postId) {
+      const contentDiv = document.getElementById(`postContent_${postId}`);
+      const fadeDiv = document.getElementById(`postFade_${postId}`);
+      const toggleBtn = document.getElementById(`postBtn_${postId}`);
+      if (!contentDiv || !toggleBtn) return;
+      if (contentDiv.style.maxHeight === '4.5em' || contentDiv.style.maxHeight === '') {
+        contentDiv.style.maxHeight = 'none';
+        if (fadeDiv) fadeDiv.style.display = 'none';
+        toggleBtn.innerText = 'Thu gọn';
+      } else {
+        contentDiv.style.maxHeight = '4.5em';
+        if (fadeDiv) fadeDiv.style.display = 'block';
+        toggleBtn.innerText = 'Xem thêm...';
+      }
+    }
+
+    function executeTrainingDocUpload() {
+      const tenTaiLieu = document.getElementById('tl_Ten_Tai_Lieu').value;
+      const phanLoai = document.getElementById('tl_Phan_Loai').value;
+      const fileInput = document.getElementById('tl_File_Select');
+      const ghiChu = document.getElementById('tl_Ghi_Chu').value;
+      if (!tenTaiLieu || fileInput.files.length === 0) {
+        Swal.fire({ icon: 'warning', title: 'Thiếu dữ liệu', text: 'Vui lòng nhập tên tài liệu và chọn file!' });
+        return;
+      }
+      const progressDiv = document.getElementById('trainingUploadProgress');
+      progressDiv.classList.remove('hidden');
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const uploadRes = await callAPI('uploadTrainingFile', { base64Data: e.target.result, fileName: file.name });
+          if (uploadRes.success) {
+            await callAPI('saveTrainingDocRecord', {
+              docData: {
+                Ten_Tai_Lieu: tenTaiLieu,
+                Phan_Loai: phanLoai,
+                Duong_Dan: uploadRes.url,
+                Ghi_Chu: ghiChu,
+                Nguoi_Tai: currentRole === 'Admin' ? 'Quản trị viên (Admin)' : 'Thành viên Gia Đình'
+              }
+            });
+            progressDiv.classList.add('hidden');
+            dongModal('trainingDocModal');
+            refreshData();
+            Swal.fire({ icon: 'success', title: 'Đã lưu tài liệu!', timer: 2000, showConfirmButton: false });
+          } else {
+            progressDiv.classList.add('hidden');
+            Swal.fire({ icon: 'error', title: 'Lỗi đám mây', text: uploadRes.message });
+          }
+        } catch (err) {
+          progressDiv.classList.add('hidden');
+          Swal.fire({ icon: 'error', title: 'Lỗi kết nối', text: err.message });
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('memberForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const formData = {
+        ID: document.getElementById('m_ID').value,
+        Ho_Ten: document.getElementById('m_Ho_Ten').value,
+        Ngay_Sinh: document.getElementById('m_Ngay_Sinh').value,
+        Nghe_Nghiep: document.getElementById('m_Nghe_Nghiep').value,
+        Chuyen_Mon: document.getElementById('m_Chuyen_Mon').value,
+        Tinh_Trang: document.getElementById('m_Tinh_Trang').value,
+        Tinh_Trang_Hon_Nhan: document.getElementById('m_Tinh_Trang_Hon_Nhan').value,
+        Cha_Me: document.getElementById('m_Cha_Me').value,
+        Vo_Chong: document.getElementById('m_Vo_Chong').value,
+        Que_Quan: document.getElementById('m_Que_Quan').value,
+        Cho_O_Hien_Tai: document.getElementById('m_Cho_O_Hien_Tai').value,
+        Ghi_Chu: document.getElementById('m_Ghi_Chu').value,
+        Anh_The: "",
+        Vai_Tro: "User",
+        Trang_Thai: "Hoạt động"
+      };
+      const isEdit = !!formData.ID;
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerText;
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Đang lưu...";
+      try {
+        const fileInput = document.getElementById('m_Anh_File');
+        const base64Data = document.getElementById('m_Anh_Base64').value;
+        if (base64Data) {
+          const ext = fileInput.files[0].name.split('.').pop();
+          const fileName = `${formData.Ho_Ten.replace(/\s+/g, '_')}_3x4.${ext}`;
+          const uploadRes = await callAPI('uploadMemberPhoto', { base64Data, fileName });
+          if (uploadRes.success) formData.Anh_The = uploadRes.url;
+          else throw new Error(uploadRes.message);
+        }
+        const res = await callAPI('saveMember', { memberData: formData, isEdit });
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+        dongModal('memberModal');
+        refreshData();
+        Swal.fire({ icon: 'success', title: 'Thành công!', text: res.message || 'Cập nhật thành công!', timer: 1800, showConfirmButton: false });
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+        Swal.fire({ icon: 'error', title: 'Lỗi', text: err.message });
+      }
+    };
+
+    function previewMemberPhoto(input) {
+      const label = document.getElementById('uploadStatusLabel');
+      if (input.files && input.files[0]) {
+        label.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1 text-yellow-600"></i> Đang tối ưu ảnh thẻ...`;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.src = e.target.result;
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 300;
+            canvas.height = 400;
+            canvas.getContext('2d').drawImage(img, 0, 0, 300, 400);
+            document.getElementById('m_Anh_Base64').value = canvas.toDataURL('image/jpeg', 0.80);
+            label.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> Đã tối ưu ảnh thẻ thành công!`;
+          };
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    document.getElementById('eventForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(this));
+      const isEdit = !!formData.ID;
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerText;
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Đang lưu...";
+      try {
+        await callAPI('saveEvent', { eventData: formData, isEdit });
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+        dongModal('eventModal');
+        refreshData();
+        Swal.fire({ icon: 'success', title: 'Thành công!', text: isEdit ? 'Cập nhật sự kiện thành công!' : 'Thêm sự kiện thành công!', timer: 1800, showConfirmButton: false });
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+        Swal.fire({ icon: 'error', title: 'Lỗi', text: err.message });
+      }
+    };
+
+    document.getElementById('postForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(this));
+      const isEdit = !!formData.ID;
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerText;
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Đang đăng...";
+      try {
+        await callAPI('savePost', { postData: formData, isEdit });
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+        dongModal('postModal');
+        refreshData();
+        Swal.fire({ icon: 'success', title: 'Thành công!', text: isEdit ? 'Cập nhật bài viết thành công!' : 'Đăng bài viết thành công!', timer: 1800, showConfirmButton: false });
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+        Swal.fire({ icon: 'error', title: 'Lỗi', text: err.message });
+      }
+    };
+
+    function executeDocumentUpload() {
+      const memberName = document.getElementById('d_Thanh_Vien').value;
+      const docType = document.getElementById('d_Ten_Giay_To').value;
+      const fileInput = document.getElementById('d_File_Select');
+      const ghiChu = document.getElementById('d_Ghi_Chu').value;
+      if (!memberName || !docType || fileInput.files.length === 0) {
+        Swal.fire({ icon: 'warning', title: 'Thiếu thông tin', text: 'Vui lòng chọn thành viên, nhập tên giấy tờ và chọn tệp ảnh!' });
+        return;
+      }
+      const progressDiv = document.getElementById('docUploadProgress');
+      progressDiv.classList.remove('hidden');
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.src = e.target.result;
+        img.onload = async function() {
+          const canvas = document.createElement('canvas');
+          let width = img.width, height = img.height, max_size = 1200;
+          if (width > height) { if (width > max_size) { height *= max_size / width; width = max_size; } }
+          else { if (height > max_size) { width *= max_size / height; height = max_size; } }
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.82);
+          const ext = file.name.split('.').pop();
+          const uploadFileName = `${memberName.replace(/\s+/g, '_')}_${docType.replace(/\s+/g, '_')}.${ext}`;
+          try {
+            const uploadRes = await callAPI('uploadDocumentFile', { base64Data: compressedBase64, fileName: uploadFileName, memberName, docType });
+            if (uploadRes.success) {
+              await callAPI('saveDocumentRecord', { docData: { Thanh_Vien: memberName, Ten_Giay_To: docType, Duong_Dan: uploadRes.url, Ghi_Chu: ghiChu } });
+              progressDiv.classList.add('hidden');
+              dongModal('docModal');
+              refreshData();
+              Swal.fire({ icon: 'success', title: 'Thành công!', text: 'Đã lưu tài liệu thành công!', timer: 2000, showConfirmButton: false });
+            } else {
+              progressDiv.classList.add('hidden');
+              Swal.fire({ icon: 'error', title: 'Lỗi tải ảnh', text: uploadRes.message });
+            }
+          } catch (err) {
+            progressDiv.classList.add('hidden');
+            Swal.fire({ icon: 'error', title: 'Lỗi kết nối', text: err.message });
+          }
+        };
+      };
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>
